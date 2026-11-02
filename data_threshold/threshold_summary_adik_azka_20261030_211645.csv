@@ -1,0 +1,13 @@
+participant_id,expected_posture,trial,dominant_prediction,correct_samples,total_samples,sample_accuracy,trial_correct
+adik_azka,Tegak,1,Tegak,40,41,97.56,1
+adik_azka,Tegak,2,Condong Kiri,0,42,0.0,0
+adik_azka,Tegak,3,Condong Kiri,0,43,0.0,0
+adik_azka,Membungkuk,1,Condong Kiri,0,43,0.0,0
+adik_azka,Membungkuk,2,Condong Kiri,0,43,0.0,0
+adik_azka,Membungkuk,3,Condong Kiri,0,44,0.0,0
+adik_azka,Condong Kiri,1,Condong Kiri,43,43,100.0,1
+adik_azka,Condong Kiri,2,Condong Kiri,43,43,100.0,1
+adik_azka,Condong Kiri,3,Condong Kiri,41,41,100.0,1
+adik_azka,Condong Kanan,1,Condong Kanan,42,42,100.0,1
+adik_azka,Condong Kanan,2,Condong Kanan,41,41,100.0,1
+adik_azka,Condong Kanan,3,Condong Kanan,38,42,90.48,1

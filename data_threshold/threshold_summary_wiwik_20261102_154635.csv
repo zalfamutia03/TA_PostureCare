@@ -1,0 +1,13 @@
+participant_id,expected_posture,trial,dominant_prediction,correct_samples,total_samples,sample_accuracy,trial_correct
+wiwik,Tegak,1,Tegak,41,41,100.0,1
+wiwik,Tegak,2,Tegak,44,44,100.0,1
+wiwik,Tegak,3,Tegak,42,42,100.0,1
+wiwik,Membungkuk,1,Membungkuk,44,44,100.0,1
+wiwik,Membungkuk,2,Membungkuk,42,42,100.0,1
+wiwik,Membungkuk,3,Membungkuk,42,42,100.0,1
+wiwik,Condong Kiri,1,Condong Kiri,22,22,100.0,1
+wiwik,Condong Kiri,2,Condong Kiri,41,41,100.0,1
+wiwik,Condong Kiri,3,Condong Kiri,42,42,100.0,1
+wiwik,Condong Kanan,1,Condong Kanan,37,42,88.1,1
+wiwik,Condong Kanan,2,Condong Kanan,41,41,100.0,1
+wiwik,Condong Kanan,3,Condong Kanan,42,42,100.0,1

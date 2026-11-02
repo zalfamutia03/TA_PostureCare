@@ -1,0 +1,13 @@
+participant_id,expected_posture,trial,dominant_prediction,correct_samples,total_samples,sample_accuracy,trial_correct
+fira,Tegak,1,Tegak,44,44,100.0,1
+fira,Tegak,2,Tegak,42,45,93.33,1
+fira,Tegak,3,Tegak,42,42,100.0,1
+fira,Membungkuk,1,Membungkuk,44,44,100.0,1
+fira,Membungkuk,2,Membungkuk,44,44,100.0,1
+fira,Membungkuk,3,Membungkuk,42,42,100.0,1
+fira,Condong Kiri,1,Condong Kiri,35,42,83.33,1
+fira,Condong Kiri,2,Condong Kiri,42,42,100.0,1
+fira,Condong Kiri,3,Condong Kiri,42,42,100.0,1
+fira,Condong Kanan,1,Condong Kanan,33,41,80.49,1
+fira,Condong Kanan,2,Condong Kanan,41,41,100.0,1
+fira,Condong Kanan,3,Condong Kanan,40,40,100.0,1

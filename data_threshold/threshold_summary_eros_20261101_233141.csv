@@ -1,0 +1,13 @@
+participant_id,expected_posture,trial,dominant_prediction,correct_samples,total_samples,sample_accuracy,trial_correct
+eros,Tegak,1,Tegak,33,44,75.0,1
+eros,Tegak,2,Tegak,41,41,100.0,1
+eros,Tegak,3,Tegak,42,42,100.0,1
+eros,Membungkuk,1,Tegak,2,42,4.76,0
+eros,Membungkuk,2,Tegak,5,42,11.9,0
+eros,Membungkuk,3,Tegak,0,43,0.0,0
+eros,Condong Kiri,1,Condong Kiri,41,41,100.0,1
+eros,Condong Kiri,2,Condong Kiri,39,39,100.0,1
+eros,Condong Kiri,3,Condong Kiri,40,40,100.0,1
+eros,Condong Kanan,1,Condong Kanan,41,41,100.0,1
+eros,Condong Kanan,2,Condong Kanan,41,41,100.0,1
+eros,Condong Kanan,3,Condong Kanan,40,40,100.0,1
