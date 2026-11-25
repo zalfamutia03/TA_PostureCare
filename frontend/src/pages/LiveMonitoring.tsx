@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -18,6 +17,8 @@ import {
 } from 'lucide-react'
 
 import PopupIstirahat from '../components/modals/PopupIstirahat'
+import LandmarkOverlay from '../components/monitoring/LandmarkOverlay'
+import MiniMonitoring from '../components/monitoring/MiniMonitoring'
 
 // Durasi istirahat sementara untuk pengujian UI.
 const DURASI_ISTIRAHAT = 60
@@ -141,6 +142,10 @@ function LiveMonitoring() {
     useState(30 * 60)
 
   const [detailTerbuka, setDetailTerbuka] = useState(true)
+
+  // Toggle hanya mengatur tampilan landmark.
+  // Tidak menghentikan kamera atau pose estimation.
+  const [landmarkAktif, setLandmarkAktif] = useState(true)
 
   const aktif = fase !== 'siap'
   const sedangBerjalan = fase === 'monitoring'
@@ -457,7 +462,7 @@ function LiveMonitoring() {
             {/* KOLOM KAMERA */}
             <section className="min-w-0">
               <div className="overflow-hidden rounded-2xl border border-[#DFEAE4] bg-white shadow-[0_8px_28px_rgba(28,75,58,0.04)]">
-                <div className="flex items-center justify-between border-b border-[#EDF2EF] px-4 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2EF] px-4 py-3.5">
                   <div className="flex items-center gap-2">
                     <Camera
                       size={17}
@@ -469,9 +474,64 @@ function LiveMonitoring() {
                     </h2>
                   </div>
 
-                  <span className="text-[11px] text-[#64748B]">
-                    {aktif ? 'Kamera aktif' : 'Belum aktif'}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    {/* Status hanya muncul sebelum kamera aktif. */}
+                    {!aktif && (
+                      <span className="text-[11px] text-[#64748B]">
+                        Belum aktif
+                      </span>
+                    )}
+
+                    {/* TOGGLE LANDMARK ON/OFF */}
+                    <div
+                      className={`flex items-center gap-2 ${
+                        !aktif
+                          ? 'border-l border-[#E2EBE6] pl-3'
+                          : ''
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-medium transition-colors duration-200 ${
+                          landmarkAktif
+                            ? 'text-[#177D68]'
+                            : 'text-[#64748B]'
+                        }`}
+                      >
+                        Landmark {landmarkAktif ? 'ON' : 'OFF'}
+                      </span>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label="Tampilkan landmark"
+                        aria-checked={landmarkAktif}
+                        title={
+                          landmarkAktif
+                            ? 'Sembunyikan landmark'
+                            : 'Tampilkan landmark'
+                        }
+                        onClick={() =>
+                          setLandmarkAktif(
+                            (sebelumnya) => !sebelumnya
+                          )
+                        }
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177D68]/30 focus-visible:ring-offset-2 ${
+                          landmarkAktif
+                            ? 'bg-[#177D68]'
+                            : 'bg-[#94A3B8]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                            landmarkAktif
+                              ? 'translate-x-[18px]'
+                              : 'translate-x-[2px]'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="relative aspect-video overflow-hidden bg-[#EAF2EF]">
@@ -483,6 +543,13 @@ function LiveMonitoring() {
                     className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${
                       aktif ? 'opacity-100' : 'opacity-0'
                     }`}
+                  />
+
+                  {/* DETEKSI DAN VISUALISASI LANDMARK ASLI */}
+                  <LandmarkOverlay
+                    videoRef={videoRef}
+                    aktif={aktif}
+                    tampilkan={landmarkAktif}
                   />
 
                   {!aktif && (
@@ -636,6 +703,15 @@ function LiveMonitoring() {
                 )}
               </div>
 
+              <MiniMonitoring
+                videoRef={videoRef}
+                aktif={aktif}
+                landmarkAktif={landmarkAktif}
+                durasiMonitoring={durasiMonitoring}
+                dijeda={dijeda}
+                sedangIstirahat={sedangIstirahat}
+              />
+
               {pesanError && (
                 <p
                   role="alert"
@@ -681,13 +757,13 @@ function LiveMonitoring() {
                 <div className="mt-4 rounded-xl bg-[#F7FAF8] p-4">
                   <h2 className="text-[18px] font-bold leading-snug">
                     {aktif
-                      ? 'Menunggu Integrasi Deteksi'
+                      ? 'Menunggu Integrasi Klasifikasi'
                       : 'Belum Dimulai'}
                   </h2>
 
                   <p className="mt-2 text-[12px] leading-relaxed text-[#64748B]">
                     {aktif
-                      ? 'Kamera sudah aktif. Klasifikasi postur akan ditampilkan setelah model pose estimation terhubung.'
+                      ? 'Kamera sudah aktif. Status postur akan ditampilkan setelah model klasifikasi terintegrasi.'
                       : 'Mulai sesi untuk mengaktifkan kamera dan timer monitoring.'}
                   </p>
                 </div>
