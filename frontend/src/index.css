@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Brand */
+  --primary: #177D68;
+  --primary-hover: #126653;
+  --primary-light: #E5F3EF;
+
+  /* Background */
+  --background: #F7F9FC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+
+  /* Break Reminder */
+  --break-background: #E8F5F1;
+
+  /* Posture Status */
+  --posture-good: #177D68;
+  --posture-bad: #D19A9A;
+  --danger-background: #FFF1F1;
+  --danger-soft: #FBEDEC;
+  --danger-text: #A34F4F;
+
+  /* Text */
+  --text-primary: #1F2933;
+  --text-secondary: #52606D;
+  --text-muted: #94A3B8;
+  --text-accent: #177D68;
+  --text-danger: #A34F4F;
+  --text-on-primary: #FFFFFF;
+
+  /* Typography */
+  --font-family: 'Inter', sans-serif;
+
+  --font-h1: 32px;
+  --font-h2: 24px;
+  --font-h3: 18px;
+  --font-body: 16px;
+  --font-small: 14px;
+  --font-caption: 12px;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-page: var(--background);
+  --color-surface: var(--surface);
+  --color-posture-good: var(--posture-good);
+  --color-posture-bad: var(--posture-bad);
+  --color-danger: var(--danger-text);
+  --font-sans: var(--font-family);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
