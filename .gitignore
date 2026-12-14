@@ -13,3 +13,8 @@ __pycache__/
 # File sementara
 .pytest_cache/
 .vscode/
+
+# Environment dan rahasia
+.env
+.env.*
+!.env.example
