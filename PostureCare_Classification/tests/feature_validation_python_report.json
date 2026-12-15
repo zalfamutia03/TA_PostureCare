@@ -1,0 +1,30 @@
+{
+  "total_samples": 1274,
+  "total_features": 3822,
+  "absolute_tolerance": 1e-08,
+  "maximum_absolute_difference": 8.387179839530745e-13,
+  "features": [
+    {
+      "feature": "offset",
+      "mean_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0,
+      "passed_samples": 1274,
+      "total_samples": 1274
+    },
+    {
+      "feature": "neck_inclination",
+      "mean_absolute_difference": 1.5992788813124703e-15,
+      "max_absolute_difference": 8.526512829121202e-14,
+      "passed_samples": 1274,
+      "total_samples": 1274
+    },
+    {
+      "feature": "torso_inclination",
+      "mean_absolute_difference": 1.0706811331476318e-14,
+      "max_absolute_difference": 8.387179839530745e-13,
+      "passed_samples": 1274,
+      "total_samples": 1274
+    }
+  ],
+  "status": "LULUS"
+}

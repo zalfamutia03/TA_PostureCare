@@ -1,0 +1,43 @@
+{
+  "total_samples": 1274,
+  "total_feature_values": 3822,
+  "tolerance": 1e-8,
+  "feature_comparison": {
+    "offset": {
+      "max_difference_colab": 0,
+      "max_difference_python": 0,
+      "sum_difference_colab": 0,
+      "sum_difference_python": 0,
+      "passed_colab": 1274,
+      "passed_python": 1274,
+      "mean_difference_colab": 0,
+      "mean_difference_python": 0
+    },
+    "neck_inclination": {
+      "max_difference_colab": 8.526512829121202e-13,
+      "max_difference_python": 8.526512829121202e-13,
+      "sum_difference_colab": 4.866329561536986e-12,
+      "sum_difference_python": 4.559019828320743e-12,
+      "passed_colab": 1274,
+      "passed_python": 1274,
+      "mean_difference_colab": 3.819724930562783e-15,
+      "mean_difference_python": 3.578508499466831e-15
+    },
+    "torso_inclination": {
+      "max_difference_colab": 5.443742678856722e-12,
+      "max_difference_python": 5.443742678856722e-12,
+      "sum_difference_colab": 5.122850754712971e-11,
+      "sum_difference_python": 5.171317540852982e-11,
+      "passed_colab": 1274,
+      "passed_python": 1274,
+      "mean_difference_colab": 4.021075945614577e-14,
+      "mean_difference_python": 4.0591189488641934e-14
+    }
+  },
+  "matching_predictions": 1274,
+  "different_predictions": 0,
+  "consistency_percent": 100,
+  "correct_predictions": 948,
+  "accuracy_percent": 74.41130298273156,
+  "status": "LULUS"
+}
