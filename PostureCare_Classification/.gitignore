@@ -26,6 +26,7 @@ tests/*
 !tests/api_testing_report.json
 !tests/feature_validation_python_report.json
 !tests/feature_validation_js_report.json
+!tests/integrated_api_testing_report.json
 
 # Archive
 *.zip

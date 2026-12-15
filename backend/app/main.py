@@ -12,6 +12,7 @@ from app.routers.posture import router as posture_router
 from app.routers.warning import router as warning_router
 from app.routers.result import router as result_router
 from app.routers.history import router as history_router
+from app.routers.classification import router as classification_router
 
 
 app = FastAPI(
@@ -29,6 +30,7 @@ app.include_router(posture_router)
 app.include_router(warning_router)
 app.include_router(result_router)
 app.include_router(history_router)
+app.include_router(classification_router)
 
 
 @app.get("/")

@@ -1,0 +1,48 @@
+{
+  "model_version": "svc-3features-v1",
+  "total_samples": 1274,
+  "matching_predictions": 1274,
+  "different_predictions": 0,
+  "consistency_percent": 100.0,
+  "accuracy": 74.41130298273156,
+  "macro_precision": 74.98223881565602,
+  "macro_recall": 74.65882200531988,
+  "macro_f1": 74.74765011742878,
+  "confusion_matrix": [
+    [
+      381,
+      104,
+      0,
+      0
+    ],
+    [
+      69,
+      232,
+      50,
+      6
+    ],
+    [
+      5,
+      45,
+      144,
+      22
+    ],
+    [
+      0,
+      14,
+      11,
+      191
+    ]
+  ],
+  "latency_ms": {
+    "mean": 3.239465149144077,
+    "median": 2.6540999997450854,
+    "p95": 7.181064999804212,
+    "min": 2.0116000005145906,
+    "max": 19.164199999977427
+  },
+  "invalid_input_tests": 12,
+  "invalid_input_tests_passed": 12,
+  "total_seconds": 4.3708465999998225,
+  "status": "LULUS"
+}
