@@ -19,6 +19,7 @@ import {
 import PopupIstirahat from '../components/modals/PopupIstirahat'
 import LandmarkOverlay from '../components/monitoring/LandmarkOverlay'
 import MiniMonitoring from '../components/monitoring/MiniMonitoring'
+import { startMonitoring, endMonitoring, ApiError } from '../services/api'
 
 // Durasi istirahat sementara untuk pengujian UI.
 const DURASI_ISTIRAHAT = 60
@@ -119,6 +120,9 @@ function LiveMonitoring() {
   const permintaanRef = useRef(0)
   const sesiAktifRef = useRef(false)
   const selesaiRef = useRef(false)
+  const sessionIdRef = useRef<number | null>(null)
+  const breakCountRef = useRef(0)
+  const memulaiRef = useRef(false)
 
   const faseRef = useRef<FaseMonitoring>('siap')
   const durasiMonitoringRef = useRef(0)
@@ -128,6 +132,7 @@ function LiveMonitoring() {
 
   const [fase, setFase] = useState<FaseMonitoring>('siap')
   const [memulai, setMemulai] = useState(false)
+  const [menyelesaikan, setMenyelesaikan] = useState(false)
   const [pesanError, setPesanError] = useState('')
 
   const [intervalIstirahat, setIntervalIstirahat] =
@@ -226,6 +231,9 @@ function LiveMonitoring() {
       return
     }
 
+    if (faseRef.current !== 'monitoring' || selesaiRef.current) return
+
+    breakCountRef.current += 1
     sisaIstirahatRef.current = DURASI_ISTIRAHAT
     setSisaIstirahat(DURASI_ISTIRAHAT)
 
@@ -282,7 +290,8 @@ function LiveMonitoring() {
   }
 
   async function mulaiMonitoring() {
-    if (sesiAktifRef.current || memulai) return
+    if (sesiAktifRef.current || memulaiRef.current) return
+    memulaiRef.current = true
 
     const idPermintaan = ++permintaanRef.current
 
@@ -325,6 +334,20 @@ function LiveMonitoring() {
         return
       }
 
+      const session = await startMonitoring()
+
+      if (idPermintaan !== permintaanRef.current) {
+        streamBaru.getTracks().forEach((track) => track.stop())
+        await endMonitoring(session.id, {
+          monitoring_seconds: 0,
+          break_seconds: 0,
+          break_count: 0,
+        }).catch(() => {})
+        return
+      }
+
+      sessionIdRef.current = session.id
+      breakCountRef.current = 0
       sesiAktifRef.current = true
 
       durasiMonitoringRef.current = 0
@@ -339,7 +362,7 @@ function LiveMonitoring() {
       setDetailTerbuka(true)
 
       ubahFase('monitoring')
-    } catch {
+    } catch (error) {
       streamBaru?.getTracks().forEach((track) => track.stop())
 
       if (idPermintaan === permintaanRef.current) {
@@ -350,10 +373,13 @@ function LiveMonitoring() {
         }
 
         setPesanError(
-          'Kamera tidak dapat diakses. Periksa izin kamera browser dan pastikan kamera tidak digunakan aplikasi lain.'
+          error instanceof ApiError
+            ? `Gagal membuat sesi: ${error.message}`
+            : 'Gagal memulai monitoring. Periksa kamera dan koneksi server.'
         )
       }
     } finally {
+      memulaiRef.current = false
       if (idPermintaan === permintaanRef.current) {
         setMemulai(false)
       }
@@ -361,7 +387,7 @@ function LiveMonitoring() {
   }
 
   function toggleJeda() {
-    if (!sesiAktifRef.current) return
+    if (!sesiAktifRef.current || selesaiRef.current) return
 
     if (faseRef.current === 'monitoring') {
       ubahFase('jeda')
@@ -370,24 +396,49 @@ function LiveMonitoring() {
     }
   }
 
-  function selesaikanSesi() {
+  async function selesaikanSesi() {
     if (!sesiAktifRef.current || selesaiRef.current) return
+    if (sessionIdRef.current === null) return
+    if (faseRef.current === 'istirahat') return
 
     selesaiRef.current = true
+    setMenyelesaikan(true)
+    setPesanError('')
+    ubahFase('jeda')
 
+    const sessionId = sessionIdRef.current
     const totalMonitoring = durasiMonitoringRef.current
     const totalIstirahat = durasiIstirahatRef.current
 
-    hentikanKamera()
-    ubahFase('siap')
+    try {
+      await endMonitoring(sessionId, {
+        monitoring_seconds: totalMonitoring,
+        break_seconds: totalIstirahat,
+        break_count: breakCountRef.current,
+      })
 
-    navigate('/results', {
-      state: {
-        durasiMonitoring: totalMonitoring,
-        durasiIstirahat: totalIstirahat,
-        dataPosturTersedia: false,
-      },
-    })
+      sessionIdRef.current = null
+      hentikanKamera()
+      ubahFase('siap')
+
+      navigate('/results', {
+        state: {
+          sessionId,
+          durasiMonitoring: totalMonitoring,
+          durasiIstirahat: totalIstirahat,
+          dataPosturTersedia: false,
+        },
+      })
+    } catch (error) {
+      selesaiRef.current = false
+      setPesanError(
+        error instanceof ApiError
+          ? `Gagal menyimpan sesi: ${error.message}`
+          : 'Gagal menyimpan sesi. Silakan coba kembali.'
+      )
+    } finally {
+      setMenyelesaikan(false)
+    }
   }
 
   const sisaPengingat =
@@ -674,7 +725,7 @@ function LiveMonitoring() {
                     <button
                       type="button"
                       onClick={toggleJeda}
-                      disabled={sedangIstirahat}
+                      disabled={sedangIstirahat || menyelesaikan}
                       className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#177D68] px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-[#126653] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {dijeda ? (
@@ -693,11 +744,11 @@ function LiveMonitoring() {
                     <button
                       type="button"
                       onClick={selesaikanSesi}
-                      disabled={sedangIstirahat}
+                      disabled={sedangIstirahat || menyelesaikan}
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#F0D7D7] bg-[#FFF2F2] px-5 py-3 text-[13px] font-semibold text-[#A34F4F] transition hover:bg-[#FBE4E4] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <CircleStop size={17} />
-                      Akhiri Sesi
+                      {menyelesaikan ? 'Menyimpan...' : 'Akhiri Sesi'}
                     </button>
                   </>
                 )}
