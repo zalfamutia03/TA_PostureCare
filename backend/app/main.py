@@ -1,10 +1,17 @@
 
 from fastapi import FastAPI, HTTPException
+
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.database import engine
+
+from app.routers.monitoring import router as monitoring_router
+from app.routers.posture import router as posture_router
+from app.routers.warning import router as warning_router
+from app.routers.result import router as result_router
+from app.routers.history import router as history_router
 
 
 app = FastAPI(
@@ -15,6 +22,13 @@ app = FastAPI(
         "Postur Duduk Menggunakan Pose Estimation Berbasis Web"
     ),
 )
+
+
+app.include_router(monitoring_router)
+app.include_router(posture_router)
+app.include_router(warning_router)
+app.include_router(result_router)
+app.include_router(history_router)
 
 
 @app.get("/")
