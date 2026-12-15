@@ -1,0 +1,43 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Environment dan credentials
+.env
+.env.*
+*.key
+*.pem
+
+# Node.js
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# Dataset dan hasil pengujian per sampel
+tests/*
+!tests/api_testing_report.json
+!tests/feature_validation_python_report.json
+!tests/feature_validation_js_report.json
+
+# Archive
+*.zip
+*.rar
+*.7z
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Model klasifikasi
+models/*
+!models/candidate_model_SVC.pkl
