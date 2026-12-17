@@ -1,5 +1,5 @@
-
 import { getDeviceId } from "../lib/deviceId";
+import type { PostureFeatures } from "../lib/featureExtraction";
 
 const API_BASE_URL = "/api";
 
@@ -116,6 +116,33 @@ export interface DatabaseHealthResponse {
 }
 
 // ==============================
+// CLASSIFICATION TYPES
+// ==============================
+
+export type ClassificationPosture =
+  | "tegak"
+  | "membungkuk"
+  | "condong_kiri"
+  | "condong_kanan";
+
+export interface ClassificationResponse {
+  status: "success";
+  prediction: 0 | 1 | 2 | 3;
+  posture: ClassificationPosture;
+  model_version: string;
+}
+
+export interface ClassificationHealthResponse {
+  status: string;
+  service: string;
+  algorithm: string;
+  model_version: string;
+  model_loaded: boolean;
+  features: string[];
+  classes: number[];
+}
+
+// ==============================
 // ERROR HANDLING
 // ==============================
 
@@ -155,7 +182,11 @@ async function request<T>(
         headers,
       },
     );
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) {
+      throw error;
+    }
+
     throw new ApiError(
       0,
       "Tidak dapat terhubung dengan server PostureCare.",
@@ -312,6 +343,30 @@ export function getMonitoringHistoryDetail(
     `/sessions/${sessionId}`,
     {
       headers: deviceHeaders(),
+    },
+  );
+}
+
+// ==============================
+// CLASSIFICATION API
+// ==============================
+
+export function checkClassificationHealth() {
+  return request<ClassificationHealthResponse>(
+    "/classification/health",
+  );
+}
+
+export function predictPosture(
+  features: PostureFeatures,
+  signal?: AbortSignal,
+) {
+  return request<ClassificationResponse>(
+    "/classification/predict",
+    {
+      method: "POST",
+      body: JSON.stringify(features),
+      signal,
     },
   );
 }

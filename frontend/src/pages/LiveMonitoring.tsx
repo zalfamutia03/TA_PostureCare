@@ -20,6 +20,8 @@ import PopupIstirahat from '../components/modals/PopupIstirahat'
 import LandmarkOverlay from '../components/monitoring/LandmarkOverlay'
 import MiniMonitoring from '../components/monitoring/MiniMonitoring'
 import { startMonitoring, endMonitoring, ApiError } from '../services/api'
+import { usePostureClassification } from '../hooks/usePostureClassification'
+import { mapClassificationPosture, POSTURE_INFO } from '../lib/postureMapping'
 
 // Durasi istirahat sementara untuk pengujian UI.
 const DURASI_ISTIRAHAT = 60
@@ -157,7 +159,43 @@ function LiveMonitoring() {
   const dijeda = fase === 'jeda'
   const sedangIstirahat = fase === 'istirahat'
 
+  const { prediction, status, error: classificationError,
+    processLandmarks, resetClassification } =
+    usePostureClassification(sedangBerjalan && !menyelesaikan)
+
+  const posturSaatIni = sedangBerjalan && prediction &&
+    (status === 'detected' || status === 'predicting')
+    ? POSTURE_INFO[mapClassificationPosture(prediction.posture)]
+    : null
+
+  const judulPostur = !aktif ? 'Belum Dimulai'
+    : sedangIstirahat ? 'Sedang Istirahat'
+    : dijeda ? 'Monitoring Dijeda'
+    : posturSaatIni ? posturSaatIni.label
+    : status === 'not_detected' ? 'Postur Tidak Terdeteksi'
+    : status === 'error' ? 'Klasifikasi Terganggu'
+    : 'Mendeteksi Postur...'
+
+  const labelStatus = !aktif ? 'Standby'
+    : !sedangBerjalan ? 'Dijeda'
+    : posturSaatIni ? (posturSaatIni.isGood ? 'Baik' : 'Perlu diperbaiki')
+    : status === 'error' ? 'Gangguan'
+    : status === 'not_detected' ? 'Tidak terdeteksi'
+    : 'Memproses'
+
+  const deskripsiPostur = !aktif
+    ? 'Mulai sesi untuk mengaktifkan kamera dan timer monitoring.'
+    : !sedangBerjalan ? 'Klasifikasi dihentikan sementara.'
+    : posturSaatIni ? (posturSaatIni.isGood
+        ? 'Pertahankan posisi duduk yang baik.'
+        : 'Sesuaikan posisi duduk kembali ke posisi tegak.')
+    : status === 'error' ? classificationError
+    : status === 'not_detected'
+      ? 'Pastikan telinga, bahu, dan pinggul kanan terlihat jelas.'
+      : 'Menunggu hasil klasifikasi dari model SVC.'
+
   function ubahFase(faseBaru: FaseMonitoring) {
+    if (faseBaru !== faseRef.current) resetClassification()
     faseRef.current = faseBaru
     setFase(faseBaru)
   }
@@ -601,6 +639,11 @@ function LiveMonitoring() {
                     videoRef={videoRef}
                     aktif={aktif}
                     tampilkan={landmarkAktif}
+                    onWorldLandmarks={(landmarks) => {
+                      if (faseRef.current === 'monitoring' && !selesaiRef.current) {
+                        void processLandmarks(landmarks)
+                      }
+                    }}
                   />
 
                   {!aktif && (
@@ -779,9 +822,9 @@ function LiveMonitoring() {
                 />
 
                 <p>
-                  Pastikan kepala, bahu, dan tubuh bagian atas
+                  Pastikan kepala, bahu, dan pinggul kanan
                   terlihat jelas oleh kamera. Gunakan pencahayaan
-                  yang cukup agar proses deteksi postur nantinya
+                  yang cukup agar proses deteksi postur
                   dapat berjalan dengan baik.
                 </p>
               </div>
@@ -800,22 +843,28 @@ function LiveMonitoring() {
                     Status Postur
                   </p>
 
-                  <span className="rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-medium text-[#64748B]">
-                    {aktif ? 'Belum tersedia' : 'Standby'}
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                    posturSaatIni
+                      ? posturSaatIni.isGood
+                        ? 'bg-[#E5F3EF] text-[#177D68]'
+                        : 'bg-[#FFF1F1] text-[#A34F4F]'
+                      : 'bg-[#F1F5F9] text-[#64748B]'
+                  }`}>
+                    {labelStatus}
                   </span>
                 </div>
 
                 <div className="mt-4 rounded-xl bg-[#F7FAF8] p-4">
-                  <h2 className="text-[18px] font-bold leading-snug">
-                    {aktif
-                      ? 'Menunggu Integrasi Klasifikasi'
-                      : 'Belum Dimulai'}
+                  <h2 className="text-[18px] font-bold leading-snug" style={{
+                    color: posturSaatIni
+                      ? posturSaatIni.isGood ? '#177D68' : '#A34F4F'
+                      : '#1F2933'
+                  }}>
+                    {judulPostur}
                   </h2>
 
                   <p className="mt-2 text-[12px] leading-relaxed text-[#64748B]">
-                    {aktif
-                      ? 'Kamera sudah aktif. Status postur akan ditampilkan setelah model klasifikasi terintegrasi.'
-                      : 'Mulai sesi untuk mengaktifkan kamera dan timer monitoring.'}
+                    {deskripsiPostur}
                   </p>
                 </div>
               </section>
@@ -960,9 +1009,8 @@ function LiveMonitoring() {
 
                       <div className="mt-2 rounded-lg bg-[#F7FAF8] px-3 py-3">
                         <p className="text-[11px] leading-relaxed text-[#64748B]">
-                          Durasi setiap kategori postur belum
-                          tersedia karena klasifikasi pose
-                          estimation belum terintegrasi.
+                          Pencatatan durasi setiap kategori postur
+                          belum diaktifkan pada tahap ini.
                         </p>
                       </div>
                     </div>
