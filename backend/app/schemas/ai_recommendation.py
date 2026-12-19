@@ -1,7 +1,12 @@
 
-from datetime import datetime
+from datetime import datetime, timezone
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+)
 
 
 class AIRecommendationCreate(BaseModel):
@@ -20,3 +25,14 @@ class AIRecommendationResponse(BaseModel):
     session_id: int
     recommendation: str
     created_at: datetime
+
+    @field_serializer("created_at", when_used="json")
+    def serialize_created_at(
+        self,
+        value: datetime,
+    ) -> str:
+        return (
+            value.astimezone(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
